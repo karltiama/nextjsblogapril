@@ -21,7 +21,10 @@ export function MainNav() {
 				href="/"
 				className="mr-6 flex items-center space-x-2 transition-colors hover:text-blue-400">
 				<Icons.logo className="h-6 w-6" />
-				<span className="font-bold">{siteConfig.name}</span>
+				<span className="whitespace-nowrap font-bold">
+					Karl Tiama
+					<span className="hidden md:inline"> - Full-Stack Developer</span>
+				</span>
 			</Link>
 			<Link
 				href="/blog"
