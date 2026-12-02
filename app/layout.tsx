@@ -31,10 +31,8 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-	themeColor: [
-		{ media: "(prefers-color-scheme: light)", color: "white" },
-		{ media: "(prefers-color-scheme: dark)", color: "black" },
-	],
+	themeColor: "#0a0a0f",
+	colorScheme: "dark",
 };
 
 export default function RootLayout({
@@ -43,7 +41,11 @@ export default function RootLayout({
 	children: React.ReactNode;
 }>) {
 	return (
-		<html lang="en" className="scroll-pt-[3.5rem]" suppressHydrationWarning>
+		<html
+			lang="en"
+			className="dark scroll-pt-[3.5rem]"
+			style={{ colorScheme: "dark" }}
+			suppressHydrationWarning>
 			<body
 				className={cn(
 					"min-h-screen bg-[#0a0a0f] font-sans antialiased",

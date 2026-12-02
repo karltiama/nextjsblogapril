@@ -51,7 +51,7 @@ export function CommentSection({ postSlug, postTitle }: CommentSectionProps) {
 					reactionsEnabled="1"
 					emitMetadata="0"
 					inputPosition="top"
-					theme="preferred_color_scheme"
+					theme="transparent_dark"
 					lang="en"
 					loading="lazy"
 				/>
