@@ -17,7 +17,7 @@ const pages = [
 	{ href: "/about", label: "About" },
 ];
 
-type IconComponent = ComponentType<{ className?: string; "aria-hidden"?: boolean | "true" | "false" }>;
+type IconComponent = ComponentType<{ className?: string }>;
 
 const elsewhere: { href: string; label: string; icon: IconComponent }[] = [
 	{ href: siteConfig.links.github, label: "GitHub", icon: Icons.gitHub },
@@ -101,7 +101,11 @@ export function MobileNav() {
 									onClick={close}
 									{...(external ? { target: "_blank", rel: "noreferrer" } : {})}
 									className="flex h-12 items-center gap-3 rounded-lg px-3 text-[15px] text-slate-300 transition-colors hover:bg-white/[0.04] hover:text-blue-400">
-									<Icon aria-hidden="true" className="h-4 w-4 text-slate-400" />
+									<span
+										aria-hidden="true"
+										className="flex h-4 w-4 shrink-0 items-center justify-center text-slate-400 [&>svg]:h-4 [&>svg]:w-4">
+										<Icon />
+									</span>
 									{label}
 								</a>
 							</li>
