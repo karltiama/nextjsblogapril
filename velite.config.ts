@@ -19,6 +19,7 @@ const posts = defineCollection({
 			date: s.isodate(),
 			published: s.boolean().default(true),
 			tags: s.array(s.string()).optional(),
+			metadata: s.metadata(),
 			relatedContent: s
 				.array(
 					s.object({
