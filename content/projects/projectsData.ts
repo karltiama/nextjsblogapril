@@ -34,7 +34,7 @@ export const projects: Project[] = [
 			{ icon: SiTerraform, name: "Terraform" },
 		],
 		liveLink: "https://www.courtcontext.com",
-		status: "In Development" as const,
+		status: "Live" as const,
 		featured: true,
 		situation: "The sports betting space is heavily driven by data, but most tools either rely on surface-level stats or require manual analysis. I set out to build a system that could ingest real-time National Basketball Association data and turn it into actionable insights for evaluating player prop bets.",
 		challenges: [
@@ -132,7 +132,8 @@ export const projects: Project[] = [
 			{ icon: SiSupabase, name: "Supabase" },
 			{ icon: SiReactquery, name: "React Query" },
 		],
-		status: "In Development" as const,
+		liveLink: "https://www.tiamalegacy.com",
+		status: "Live" as const,
 		featured: true,
 		situation: "Tiama Legacy is a complete overhaul of an existing lodging website, rebuilt from the ground up with modern architecture and a robust booking system. The project aims to create a seamless user experience for guests while providing powerful management tools for property owners.",
 		challenges: [
