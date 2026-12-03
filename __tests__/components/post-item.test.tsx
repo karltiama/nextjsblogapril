@@ -59,6 +59,15 @@ describe('PostItem', () => {
     expect(screen.getByRole('link', { name: 'Read More →' })).toHaveAttribute('href', '/blog/test-post');
   });
 
+  it('shows at most three tags on the card', () => {
+    render(<PostItem {...mockProps} tags={['backend', 'system design', 'markets', 'nextjs', 'nestjs']} />);
+
+    expect(screen.getByText('backend')).toBeInTheDocument();
+    expect(screen.getByText('markets')).toBeInTheDocument();
+    expect(screen.queryByText('nextjs')).not.toBeInTheDocument();
+    expect(screen.queryByText('nestjs')).not.toBeInTheDocument();
+  });
+
   it('does not double the slash when a slug already starts with one', () => {
     render(<PostItem {...mockProps} slug="/blog/test-post" />);
 

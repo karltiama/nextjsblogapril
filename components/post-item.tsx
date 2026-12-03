@@ -4,6 +4,8 @@ import { buttonVariants } from "./ui/button";
 import { cn, formatDate } from "@/components/lib/utils";
 import { Tag } from "./tag";
 
+const MAX_CARD_TAGS = 3;
+
 interface PostItemProps {
 	slug: string;
 	title: string;
@@ -37,7 +39,8 @@ export function PostItem({
 			</div>
 			{tags && tags.length > 0 && (
 				<div className="flex flex-wrap gap-2">
-					{tags.map((tag) => (
+					{/* Cards show the first three; the post page lists them all */}
+					{tags.slice(0, MAX_CARD_TAGS).map((tag) => (
 						<Tag tag={tag} key={tag} />
 					))}
 				</div>
