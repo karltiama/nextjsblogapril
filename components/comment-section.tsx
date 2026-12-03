@@ -41,7 +41,6 @@ export function CommentSection({ postSlug, postTitle }: CommentSectionProps) {
 				
 				<Giscus
 					key={giscusKey}
-					id="comments"
 					repo="karltiama/nextjsblogapril"
 					repoId="784028516"
 					category="Announcements"

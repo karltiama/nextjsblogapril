@@ -19,12 +19,16 @@ export function PostItem({
 	date,
 	tags,
 }: PostItemProps) {
+	// Velite slugs have no leading slash ("blog/my-post"). Both links must be
+	// absolute, or they resolve against the current page (e.g. /tags/aws).
+	const href = "/" + slug.replace(/^\/+/, "");
+
 	return (
 		<article className="flex flex-col gap-3 border-border border-b py-4 px-2 sm:px-4">
 			<div>
 				<h2 className="text-lg sm:text-xl md:text-2xl font-bold leading-tight">
 					<Link 
-						href={"/" + slug}
+						href={href}
 						className="break-words hyphens-auto hover:text-blue-400 transition-colors"
 					>
 						{title}
@@ -52,7 +56,7 @@ export function PostItem({
 					</dd>
 				</dl>
 				<Link
-					href={slug}
+					href={href}
 					className={cn(
 						buttonVariants({ variant: "link" }),
 						"py-0 h-auto self-start sm:self-auto text-blue-400 hover:text-blue-300 font-semibold"
