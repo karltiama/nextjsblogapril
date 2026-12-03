@@ -1,4 +1,5 @@
 import { render, screen } from "@testing-library/react";
+import ProjectPage from "@/app/projects/[projectName]/page";
 
 // Mock the entire projects data to avoid dependency issues
 function getMockProjects() {
@@ -41,12 +42,11 @@ jest.mock("@/content/projects/projectsDataV2", () => ({
 	projectsV2: getMockProjects(),
 }));
 
-// Import after mocking to avoid issues
-import ProjectPage from "@/app/projects/[projectName]/page";
-
-// Mock next/navigation
+// Like the real notFound(), stop rendering by throwing
 jest.mock("next/navigation", () => ({
-	notFound: jest.fn(),
+	notFound: jest.fn(() => {
+		throw new Error("NEXT_NOT_FOUND");
+	}),
 }));
 
 // Mock next/image
@@ -67,45 +67,41 @@ jest.mock("next/link", () => ({
 	),
 }));
 
+// ProjectPage is an async Server Component: await it, then render what it returns
+async function renderProject(projectName: string) {
+	render(await ProjectPage({ params: Promise.resolve({ projectName }) }));
+}
+
 describe("ProjectPage", () => {
-	it("renders project details correctly", () => {
-		const mockProject = getMockProjects().find(
-			(p: any) => p.title === "Enduro Stats"
-		);
-		if (!mockProject) {
-			throw new Error("Test project not found");
-		}
+	it("renders project details correctly", async () => {
+		await renderProject("enduro-stats");
 
-		const params = Promise.resolve({ projectName: "enduro-stats" });
-		render(<ProjectPage params={params} />);
-
-		expect(screen.getByText(mockProject.title)).toBeInTheDocument();
-		expect(screen.getByText(mockProject.description)).toBeInTheDocument();
+		expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Enduro Stats");
+		expect(screen.getByText("A fitness tracking app")).toBeInTheDocument();
 	});
 
-	it("renders related blog posts when they exist", () => {
-		const params = Promise.resolve({ projectName: "enduro-stats" });
-		render(<ProjectPage params={params} />);
+	it("renders related blog posts when they exist", async () => {
+		await renderProject("enduro-stats");
 
-		// Check if related blog posts section exists
 		expect(screen.getByText("Related Blog Posts:")).toBeInTheDocument();
-
-		// Check if blog post links are rendered
 		expect(screen.getByText("Strava API Integration")).toBeInTheDocument();
 		expect(screen.getByText("Enduro Stats Refactor")).toBeInTheDocument();
-
-		// Check if links have correct href
-		const stravaLink = screen.getByRole("link", {
-			name: /Strava API Integration/,
-		});
-		expect(stravaLink).toHaveAttribute("href", "/blog/strava-api");
+		expect(screen.getByRole("link", { name: /Strava API Integration/ })).toHaveAttribute(
+			"href",
+			"/blog/strava-api"
+		);
 	});
 
-	it("does not render related blog posts section when no related posts exist", () => {
-		const params = Promise.resolve({ projectName: "reel-ratings" });
-		render(<ProjectPage params={params} />);
+	it("does not render related blog posts section when no related posts exist", async () => {
+		await renderProject("reel-ratings");
 
-		// Check that related blog posts section is not rendered
+		expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Reel Ratings");
 		expect(screen.queryByText("Related Blog Posts:")).not.toBeInTheDocument();
+	});
+
+	it("calls notFound for an unknown project", async () => {
+		await expect(
+			ProjectPage({ params: Promise.resolve({ projectName: "no-such-project" }) })
+		).rejects.toThrow("NEXT_NOT_FOUND");
 	});
 });

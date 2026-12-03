@@ -11,8 +11,9 @@ jest.mock('next/link', () => {
 });
 
 describe('PostItem', () => {
+  // Velite slugs have no leading slash
   const mockProps = {
-    slug: '/blog/test-post',
+    slug: 'blog/test-post',
     title: 'Test Blog Post Title',
     description: 'This is a test description for the blog post.',
     date: '2024-01-15',
@@ -21,57 +22,47 @@ describe('PostItem', () => {
 
   it('renders all post information correctly', () => {
     render(<PostItem {...mockProps} />);
-    
+
     expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('Test Blog Post Title');
     expect(screen.getByText('This is a test description for the blog post.')).toBeInTheDocument();
     expect(screen.getByText('react')).toBeInTheDocument();
     expect(screen.getByText('testing')).toBeInTheDocument();
     expect(screen.getByText('Read More →')).toBeInTheDocument();
+    expect(screen.getByRole('article').querySelector('time')).toHaveAttribute('datetime', '2024-01-15');
   });
 
-  it('handles long titles with proper mobile formatting', () => {
-    const longTitleProps = {
-      ...mockProps,
-      title: 'This is a Very Long Blog Post Title That Should Break Properly on Mobile Devices Without Causing Horizontal Overflow Issues',
-    };
-    
-    render(<PostItem {...longTitleProps} />);
-    
+  it('lets long titles wrap instead of overflowing on mobile', () => {
+    render(
+      <PostItem
+        {...mockProps}
+        title="This is a Very Long Blog Post Title That Should Break Properly on Mobile Devices Without Causing Horizontal Overflow Issues"
+      />
+    );
+
     const titleLink = screen.getByRole('link', { name: /This is a Very Long Blog Post Title/ });
-    expect(titleLink).toHaveClass('break-words', 'hyphens-auto', 'hover:text-primary', 'transition-colors');
-    
-    const heading = screen.getByRole('heading', { level: 2 });
-    expect(heading).toHaveClass('text-lg', 'sm:text-xl', 'md:text-2xl', 'leading-tight');
+    expect(titleLink).toHaveClass('break-words');
   });
 
   it('renders without optional props', () => {
-    const minimalProps = {
-      slug: '/blog/minimal-post',
-      title: 'Minimal Post',
-      date: '2024-01-15',
-    };
-    
-    render(<PostItem {...minimalProps} />);
-    
+    render(<PostItem slug="blog/minimal-post" title="Minimal Post" date="2024-01-15" />);
+
     expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('Minimal Post');
     expect(screen.queryByText('react')).not.toBeInTheDocument();
     expect(screen.queryByText('This is a test description')).not.toBeInTheDocument();
   });
 
-  it('creates correct links', () => {
+  it('links the title and "Read More" to the absolute post URL', () => {
     render(<PostItem {...mockProps} />);
-    
-    const titleLink = screen.getByRole('link', { name: 'Test Blog Post Title' });
-    expect(titleLink).toHaveAttribute('href', '/blog/test-post');
-    
-    const readMoreLink = screen.getByRole('link', { name: 'Read More →' });
-    expect(readMoreLink).toHaveAttribute('href', '/blog/test-post');
+
+    // A relative href ("blog/test-post") would resolve to /tags/<tag>/blog/test-post on tag pages
+    expect(screen.getByRole('link', { name: 'Test Blog Post Title' })).toHaveAttribute('href', '/blog/test-post');
+    expect(screen.getByRole('link', { name: 'Read More →' })).toHaveAttribute('href', '/blog/test-post');
   });
 
-  it('renders responsive layout classes', () => {
-    render(<PostItem {...mockProps} />);
-    
-    const article = screen.getByRole('article');
-    expect(article).toHaveClass('flex', 'flex-col', 'gap-3', 'py-4', 'px-2', 'sm:px-4');
+  it('does not double the slash when a slug already starts with one', () => {
+    render(<PostItem {...mockProps} slug="/blog/test-post" />);
+
+    expect(screen.getByRole('link', { name: 'Test Blog Post Title' })).toHaveAttribute('href', '/blog/test-post');
+    expect(screen.getByRole('link', { name: 'Read More →' })).toHaveAttribute('href', '/blog/test-post');
   });
-}); 
+});

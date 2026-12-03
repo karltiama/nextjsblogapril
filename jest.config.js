@@ -9,16 +9,27 @@ const createJestConfig = nextJest({
 const customJestConfig = {
   setupFilesAfterEnv: ['<rootDir>/jest.setup.js'],
   moduleNameMapper: {
+    // Velite's generated content (see the "#site/content" path in tsconfig.json)
+    '^#site/content$': '<rootDir>/.velite',
     // Handle module aliases (this will be automatically configured for you based on your tsconfig.json paths)
     '^@/components/(.*)$': '<rootDir>/components/$1',
     '^@/pages/(.*)$': '<rootDir>/pages/$1',
     '^@/(.*)$': '<rootDir>/$1',
   },
   testEnvironment: 'jest-environment-jsdom',
-  transformIgnorePatterns: [
-    'node_modules/(?!(github-slugger)/)',
-  ],
 }
 
-// createJestConfig is exported this way to ensure that next/jest can load the Next.js config which is async
-module.exports = createJestConfig(customJestConfig) 
+// next/jest skips transforming everything in node_modules except a few Next.js
+// packages, and a pattern added through customJestConfig can't undo that. Some
+// dependencies ship ES modules only, so they are listed here after next/jest
+// has built its config.
+const esmOnlyPackages = ['github-slugger']
+
+module.exports = async () => {
+  const config = await createJestConfig(customJestConfig)()
+  config.transformIgnorePatterns = [
+    `/node_modules/(?!(${[...esmOnlyPackages, 'geist', 'next/dist/client', 'next/dist/shared/lib'].join('|')})/)`,
+    '^.+\\.module\\.(css|sass|scss)$',
+  ]
+  return config
+}
