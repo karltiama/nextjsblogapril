@@ -1,9 +1,12 @@
 import { posts } from "#site/content";
 import { PostItem } from "@/components/post-item";
-import { Tag } from "@/components/tag";
-import { getAllTags, getPostsByTagSlug, sortTagsByCount } from "@/components/lib/utils";
+import { TagStrip } from "@/components/tag-strip";
+import { getAllTags, getPostsByTagSlug, getPublishedPosts, sortPosts } from "@/components/lib/utils";
 import { slug } from "github-slugger";
 import { Metadata } from "next";
+import { notFound } from "next/navigation";
+
+const publishedPosts = getPublishedPosts(posts);
 
 interface TagPageProps {
 	params: Promise<{
@@ -22,7 +25,7 @@ export async function generateMetadata({
 }
 
 export const generateStaticParams = () => {
-	const tags = getAllTags(posts);
+	const tags = getAllTags(publishedPosts);
 	const paths = Object.keys(tags).map((tag) => ({ tag: slug(tag) }));
 	return paths;
 };
@@ -31,9 +34,10 @@ export default async function TagPage({ params }: TagPageProps) {
 	const { tag } = await params;
 	const title = tag.split("-").join(" ");
 
-	const displayPosts = getPostsByTagSlug(posts, tag);
-	const tags = getAllTags(posts);
-	const sortedTags = sortTagsByCount(tags);
+	const displayPosts = sortPosts(getPostsByTagSlug(publishedPosts, tag));
+	// Tags used only by drafts have no page
+	if (displayPosts.length === 0) notFound();
+	const tags = getAllTags(publishedPosts);
 
 	return (
 		<div className="container max-w-4xl py-6 lg:py-10">
@@ -44,25 +48,7 @@ export default async function TagPage({ params }: TagPageProps) {
 					</h1>
 				</div>
 			</div>
-			{sortedTags.length > 0 ? (
-				<nav
-					className="mt-6 border-t border-border/50 pt-5"
-					aria-label="Browse posts by tag"
-				>
-					<p className="sr-only">Tags</p>
-					<div className="flex flex-wrap gap-2">
-						{sortedTags.map((t) => (
-							<Tag
-								tag={t}
-								key={t}
-								count={tags[t]}
-								current={slug(t) === tag}
-								subtle
-							/>
-						))}
-					</div>
-				</nav>
-			) : null}
+			<TagStrip tags={tags} currentSlug={tag} />
 			<div className="mt-8">
 				<hr />
 				{displayPosts?.length > 0 ? (

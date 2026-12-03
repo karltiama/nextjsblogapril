@@ -1,4 +1,4 @@
-import { getAllTags, sortTagsByCount } from "@/components/lib/utils";
+import { getAllTags, getPublishedPosts, sortTagsByCount } from "@/components/lib/utils";
 import { Metadata } from "next";
 import { posts } from "#site/content";
 import { Tag } from "@/components/tag";
@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 };
 
 export default async function TagsPage() {
-	const tags = getAllTags(posts);
+	const tags = getAllTags(getPublishedPosts(posts));
 	const sortedTags = sortTagsByCount(tags);
 
 	return (
@@ -20,7 +20,7 @@ export default async function TagsPage() {
 				</div>
 			</div>
 			<hr className="my-4" />
-			<div className="flex flex-wwrap gap-2">
+			<div className="flex flex-wrap gap-2">
 				{sortedTags?.map((tag) => (
 					<Tag tag={tag} count={tags[tag]} key={tag} />
 				))}

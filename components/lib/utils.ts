@@ -16,6 +16,11 @@ export function formatDate(input: string | number): string {
 	});
 }
 
+/** Drafts (published: false) must never surface in lists, tag counts or tag pages. */
+export function getPublishedPosts(posts: Array<Post>) {
+	return posts.filter((post) => post.published);
+}
+
 export function sortPosts(posts: Array<Post>) {
 	return posts.sort((a, b) => {
 		if (a.date > b.date) return -1;

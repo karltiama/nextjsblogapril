@@ -1,8 +1,8 @@
 import { posts } from "#site/content";
 import { PostItem } from "@/components/post-item";
 import { QueryPagination } from "@/components/query-pagination";
-import { Tag } from "@/components/tag";
-import { getAllTags, sortPosts, sortTagsByCount } from "@/components/lib/utils";
+import { TagStrip } from "@/components/tag-strip";
+import { getAllTags, getPublishedPosts, sortPosts } from "@/components/lib/utils";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -21,7 +21,8 @@ interface BlogPageProps {
 export default async function BlogPage({ searchParams }: BlogPageProps) {
 	const resolvedSearchParams = await searchParams;
 	const currentPage = Number(resolvedSearchParams?.page) || 1;
-	const sortedPosts = sortPosts(posts.filter((post) => post.published));
+	const publishedPosts = getPublishedPosts(posts);
+	const sortedPosts = sortPosts([...publishedPosts]);
 	const totalPages = Math.ceil(sortedPosts.length / POSTS_PER_PAGE);
 
 	const displayPosts = sortedPosts.slice(
@@ -29,8 +30,7 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
 		POSTS_PER_PAGE * currentPage
 	);
 
-	const tags = getAllTags(posts);
-	const sortedTags = sortTagsByCount(tags);
+	const tags = getAllTags(publishedPosts);
 
 	return (
 		<div className="container max-w-6xl py-6 lg:py-10">
@@ -42,19 +42,7 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
 					</p>
 				</div>
 			</div>
-			{sortedTags.length > 0 ? (
-				<nav
-					className="mt-6 border-t border-border/50 pt-5"
-					aria-label="Browse posts by tag"
-				>
-					<p className="sr-only">Tags</p>
-					<div className="flex flex-wrap gap-2">
-						{sortedTags.map((tag) => (
-							<Tag tag={tag} key={tag} count={tags[tag]} subtle />
-						))}
-					</div>
-				</nav>
-			) : null}
+			<TagStrip tags={tags} />
 			<div className="mt-8">
 				<hr />
 				{displayPosts?.length > 0 ? (
