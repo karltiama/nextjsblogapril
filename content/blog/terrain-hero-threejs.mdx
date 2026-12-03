@@ -14,9 +14,9 @@ tags:
 published: true
 relatedContent:
   - type: lab
-    href: /
-    title: "Portfolio homepage"
-    description: "See the live wireframe terrain hero in context with the rest of the site."
+    href: https://github.com/karltiama/nextjsblogapril/blob/72a724dbdc01570e8b2f7ccc481a15f74c26b0bc/components/terrain-hero.tsx
+    title: "Terrain hero source code"
+    description: "The full component as it ran on my homepage, on GitHub."
   - type: project
     slug: my-personal-dev-blog
   - type: article
@@ -26,6 +26,8 @@ relatedContent:
 When I redesigned my portfolio homepage, I wanted the first screen to feel like motion and depth, not a static gradient. The reference in my head was the classic **flying wireframe terrain** from creative-coding demos: hills rolling toward you, fog fading into black, headline text floating on top.
 
 That effect lives in `TerrainHero`, a client component that combines **Three.js** (via **React Three Fiber**), **Perlin noise**, and a **sticky scroll layout** so the about section scrolls up over the canvas without a hard cut.
+
+> **Update, December 2026:** I retired the terrain hero in a later homepage redesign, so it is no longer on the site. The code is still on GitHub as it shipped: [terrain-hero.tsx](https://github.com/karltiama/nextjsblogapril/blob/72a724dbdc01570e8b2f7ccc481a15f74c26b0bc/components/terrain-hero.tsx).
 
 This post walks through how it works, then a dedicated section on **how to keep it fast** on mid-range phones and older laptops.
 
@@ -48,9 +50,9 @@ flowchart TB
 `}
 />
 
-The live version is on my homepage. The core files are:
+The core files, as they shipped:
 
-- `terrain-hero.tsx`: canvas, mesh, layout
+- [`terrain-hero.tsx`](https://github.com/karltiama/nextjsblogapril/blob/72a724dbdc01570e8b2f7ccc481a15f74c26b0bc/components/terrain-hero.tsx): canvas, mesh, layout
 - `home-terrain-hero.tsx`: lazy-load wrapper for Next.js
 - `page.tsx`: passes hero copy as children
 
@@ -345,4 +347,4 @@ It looks like a shader demo from 2012 because it *is* that idea, just wired into
 
 The lesson I took from profiling: **decorative WebGL is easy to ship and hard to keep cheap.** The defaults (recompute normals every frame, always-on render loop, standard materials) are fine for a CodePen. For a homepage every visitor loads, you want explicit budgets and a plan to degrade gracefully on weaker hardware.
 
-The quick wins and the vertex shader are now live in production. Main-thread work per frame is essentially a single uniform update plus the GPU draw call.
+The quick wins and the vertex shader went live in production. Main-thread work per frame dropped to essentially a single uniform update plus the GPU draw call.
