@@ -2,13 +2,15 @@ import Link from "next/link";
 import { ArrowRight, Code2, Download, Mail, UserRound } from "lucide-react";
 import { siteConfig } from "@/config/site";
 import { StackRows } from "./stack-rows";
+import { PipelineBackground } from "./pipeline-background";
 
 export function Hero() {
 	const resume = siteConfig.links.resume;
 	return (
 		<section className="flex items-center lg:min-h-[calc(100dvh-3.5rem)]">
-			<div className="mx-auto flex w-full max-w-[1240px] flex-wrap items-center justify-between gap-10 px-5 pb-14 pt-10 sm:px-10">
-				<div className="flex max-w-[560px] flex-[1_1_460px] flex-col items-start gap-6">
+			<div className="relative mx-auto flex w-full max-w-[1240px] flex-wrap items-center justify-between gap-10 px-5 pb-14 pt-10 sm:px-10">
+				<PipelineBackground />
+				<div className="relative z-[1] flex max-w-[560px] flex-[1_1_460px] flex-col items-start gap-6">
 					<p className="m-0 inline-flex items-center gap-2.5 rounded-full border border-blue-400/30 bg-blue-400/[0.08] py-[7px] pl-3 pr-3.5 text-sm leading-5 text-slate-300">
 						<span aria-hidden="true" className="h-2 w-2 flex-none rounded-full bg-blue-400 shadow-[0_0_0_4px_rgba(96,165,250,0.18)]" />
 						<span>
@@ -69,7 +71,7 @@ export function Hero() {
 						</a>
 					</div>
 				</div>
-				<div className="min-w-0 flex-[0_1_600px]">
+				<div className="relative z-[1] min-w-0 flex-[0_1_600px]">
 					<StackRows />
 				</div>
 			</div>

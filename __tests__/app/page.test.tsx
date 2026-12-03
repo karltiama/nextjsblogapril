@@ -99,6 +99,17 @@ describe('Home Page', () => {
     expect(screen.getByRole('img', { name: /server rack/ })).toBeInTheDocument();
   });
 
+  it('draws the pipeline background as decoration only', () => {
+    render(<Home />);
+
+    const background = screen.getByTestId('pipeline-background');
+    // Hidden from screen readers, and never in the way of clicks or hovers on the figures
+    expect(background).toHaveAttribute('aria-hidden', 'true');
+    expect(background).toHaveClass('pointer-events-none');
+    // The figures and text sit above it
+    expect(screen.getByRole('heading', { level: 1 }).closest('.z-\\[1\\]')).not.toBeNull();
+  });
+
   it('spotlights Court Context with its live site and case study', () => {
     render(<Home />);
     const featured = section('featured-systems');
