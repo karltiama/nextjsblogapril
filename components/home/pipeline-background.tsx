@@ -24,13 +24,15 @@ export function PipelineBackground() {
 			data-testid="pipeline-background"
 			// Starts where the text column ends (560px + 40px padding) and fades in,
 			// so the lines never run behind the headline at any width.
-			className="pointer-events-none absolute inset-y-0 left-[600px] right-0 z-0 hidden overflow-hidden md:block [mask-image:linear-gradient(to_right,transparent,black_120px)]">
+			className="pointer-events-none absolute inset-y-0 left-[600px] right-0 z-0 hidden overflow-hidden md:block [mask-image:linear-gradient(to_right,transparent,black_60px)]">
 			<svg
 				width="640"
 				height="720"
 				viewBox="0 0 640 720"
 				focusable="false"
-				className="absolute right-0 top-0 opacity-60">
+				// Below 1024px only ~200-400px of space is free, so the whole cluster is
+				// drawn at 70% to keep the nodes in view instead of cropping them.
+				className="absolute right-0 top-0 origin-top-right scale-[0.7] opacity-60 lg:scale-100">
 				<defs>
 					<linearGradient id="hero-pipes-fade-x" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="640" y2="0">
 						<stop offset="0.3" stopColor="#fff" stopOpacity="0" />
